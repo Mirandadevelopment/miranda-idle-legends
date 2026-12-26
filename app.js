@@ -114,6 +114,7 @@ const HELD_ITEMS = [
 ];
 
 /* ---------- Estado ---------- */
+const HUNT_STAMINA_MAX = 8 * 60;
 const SAVE_KEY = "mirandaIdleLegendsSaveV1";
 function newCreature(speciesId, level) {
   const iv = irand(20, 100);
@@ -128,6 +129,8 @@ function defaultState() {
     collection: [starter], team: [starter.uid], activeUid: starter.uid,
     bag: { orb: 12, orbPlus: 2, potion: 6, elixir: 1, xpCandy: 2, egg: 0, eggSteps: 0,
       wood: 0, ore: 0, herb: 0, fish: 0, stones: { flora: 1, fogo: 1, agua: 1 } },
+    hunt: { route: "Rota Verde", active: true, staminaMinutes: HUNT_STAMINA_MAX, updatedAt: Date.now() },
+    helper: { capture: "off", autoPotion: false },
     heldForge: { claw: 1, shell: 1, heart: 1, boot: 1 },
     stats: { wins: 0, captures: 0, steps: 0, fished: 0, crafted: 0, gymWins: 0, arenaWins: 0, losses: 0 },
     missionsClaimed: [], missionsDate: "", badges: [], arenaRating: 1000, towerFloor: 1, dungeonFloor: 1,
@@ -149,6 +152,8 @@ function loadState() {
     return Object.assign(base, parsed, {
       player: Object.assign(base.player, parsed.player),
       bag: Object.assign(base.bag, parsed.bag),
+      hunt: Object.assign(base.hunt, parsed.hunt),
+      helper: Object.assign(base.helper, parsed.helper),
       stats: Object.assign(base.stats, parsed.stats),
       settings: Object.assign(base.settings, parsed.settings),
       professions: Object.assign(base.professions, parsed.professions),
@@ -287,6 +292,12 @@ const ZONES = [
   { name: "Vulcão Brasa", sub: "Caça nível 14 a 24 · fogo e metal", x: 1700, y: 800, w: 820, h: 560, ground: "#8a6a58", min: 14, max: 24, elements: ["fogo", "pedra", "metal", "eletrico"] },
   { name: "Cidade Porto Luz", sub: "Zona segura · mercado e casa", x: 1700, y: 1380, w: 820, h: 440, safe: true, ground: "#a8d19a", min: 0, max: 0, elements: [] },
 ];
+const HUNT_ROUTES = ZONES.filter((z) => !z.safe);
+if (!HUNT_ROUTES.some((z) => z.name === S.hunt.route)) S.hunt.route = "Rota Verde";
+S.hunt.staminaMinutes = clamp(Number(S.hunt.staminaMinutes) || 0, 0, HUNT_STAMINA_MAX);
+S.hunt.active = !!S.hunt.active;
+if (!["off", "new", "all"].includes(S.helper.capture)) S.helper.capture = "off";
+S.helper.autoPotion = !!S.helper.autoPotion;
 function zoneAt(x, y) {
   return ZONES.find((z) => x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h) ||
     { name: "Campos de Miranda", sub: "Caça nível 3 a 10", safe: false, ground: "#86c06f", min: 3, max: 10, elements: ["flora", "pedra", "vento"] };
@@ -374,6 +385,15 @@ function collides(x, y) {
   for (const l of LAMPS) if (Math.hypot(x - l.x, y - l.y) < 12) return true;
   return false;
 }
+function updateHuntStamina() {
+  const now = Date.now();
+  const previous = Number(S.hunt.updatedAt) || now;
+  const elapsedMs = Math.max(0, now - previous);
+  if (!S.hunt.active && zoneAt(S.player.x, S.player.y).safe) {
+    S.hunt.staminaMinutes = clamp(S.hunt.staminaMinutes + elapsedMs / 60000, 0, HUNT_STAMINA_MAX);
+  }
+  S.hunt.updatedAt = now;
+}
 function spawnWild() {
   const z = zoneAt(S.player.x, S.player.y);
   if (z.safe || battle) return;
@@ -387,6 +407,7 @@ function spawnWild() {
   wilds.push({ species: sp.id, level: irand(z.min, z.max), x, y, t: rand(0, 9), shiny: Math.random() < 0.01 });
 }
 function updateWorld(dt, now) {
+  updateHuntStamina();
   let vx = 0, vy = 0;
   if (keys.arrowleft || keys.a) vx -= 1;
   if (keys.arrowright || keys.d) vx += 1;
@@ -1188,6 +1209,9 @@ function winBattle() {
     $("#capture-row").classList.remove("hidden");
     logBattle("O <b>" + esc(esp.name) + "</b> está atordoado. Tente capturar!");
     updateBattleUi(); save(); refreshTop();
+    const autoCapture = S.helper.capture === "all" ||
+      (S.helper.capture === "new" && (!(S.caught[battle.enemy.species] || 0) || esp.rarity >= 3 || battle.enemy.shiny));
+    if (autoCapture) setTimeout(() => { if (battle && battle.phase === "capture") attemptCapture(); }, 350);
   } else {
     setTimeout(() => { if (battle) endBattle(); }, 900);
     battle.phase = "done";
@@ -1242,6 +1266,14 @@ function healTeam(announce) {
 }
 function updateBattle(dt) {
   if (!battle || battle.phase !== "fight") return;
+  if (S.helper.autoPotion && S.bag.potion > 0 && battle.playerHp <= battle.playerMax * 0.3) {
+    S.bag.potion--;
+    const heal = Math.round(battle.playerMax * 0.4);
+    battle.playerHp = clamp(battle.playerHp + heal, 0, battle.playerMax);
+    logBattle("🤖 Poção automática: +" + heal + " HP.");
+    dmgNumber("player", "+" + heal, "heal");
+    save(); updateBattleUi();
+  }
   const step = dt * S.settings.speed;
   battle.cooldowns = battle.cooldowns.map((cd) => Math.max(0, cd - step));
   battle.atkBuff = Math.max(0, battle.atkBuff - step);
@@ -1436,7 +1468,20 @@ const PANELS = {
   },
   life() {
     const p = S.professions;
+    const route = HUNT_ROUTES.find((z) => z.name === S.hunt.route) || HUNT_ROUTES[0];
+    const captureModes = { off: "Desligada", new: "Novas e raras", all: "Todas" };
     return '<div class="grid">' +
+      '<div class="card"><h3>🧭 Caçada offline</h3><p>Escolha uma rota para seu time buscar recompensas enquanto você estiver fora. A estamina só é consumida durante o progresso offline; descansar em uma cidade a recupera.</p>' +
+      '<p><b>Estamina:</b> ' + Math.floor(S.hunt.staminaMinutes) + '/ ' + HUNT_STAMINA_MAX + ' min · <b>Estado:</b> ' +
+      (S.hunt.active ? "ativa" : "pausada") + '</p><label for="hunt-route">Rota</label><div class="row">' +
+      '<select id="hunt-route">' + HUNT_ROUTES.map((z) => '<option value="' + esc(z.name) + '"' +
+        (z.name === route.name ? " selected" : "") + ">" + esc(z.name) + " · Lv " + z.min + "–" + z.max + "</option>").join("") +
+      '</select><button class="btn ' + (S.hunt.active ? "plain" : "gold") + '" data-act="toggle-hunt">' +
+      (S.hunt.active ? "Pausar caçada" : "Iniciar caçada") + '</button></div></div>' +
+      '<div class="card"><h3>🤖 Assistente de campo</h3><p>Configure ações automáticas para batalhas e capturas. As opções são aplicadas somente neste navegador.</p>' +
+      '<div class="row"><button class="btn plain" data-act="helper-capture">Captura automática: ' +
+      captureModes[S.helper.capture] + '</button><button class="btn plain" data-act="helper-potion">Poção automática: ' +
+      (S.helper.autoPotion ? "ligada" : "desligada") + '</button></div></div>' +
       '<div class="card"><h3>🎣 Pesca · Lv ' + p.pesca + '</h3><p>Pesque na Praia Serena ou em qualquer lago. Peixes vendem por 🪙 35.</p>' +
       '<div class="row"><button class="btn gold" data-act="fish">🎣 Lançar a isca</button></div>' +
       '<p id="fish-status"></p></div>' +
@@ -1524,6 +1569,14 @@ let fishing = null;
 function bindPanel(body) {
   body.querySelectorAll("[data-act]").forEach((btn) => {
     btn.addEventListener("click", () => panelAction(btn.dataset.act, btn.dataset.id));
+  });
+  const huntRoute = body.querySelector("#hunt-route");
+  if (huntRoute) huntRoute.addEventListener("change", () => {
+    if (HUNT_ROUTES.some((z) => z.name === huntRoute.value)) {
+      S.hunt.route = huntRoute.value;
+      save();
+      toast("🧭 Rota de caçada definida: " + huntRoute.value + ".");
+    }
   });
   const chatInput = $("#chat-input");
   if (chatInput) chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") panelAction("chat-send"); });
@@ -1713,6 +1766,27 @@ function panelAction(act, id) {
         title: "👹 Chefe do evento", rewardMul: 3.2, iv: irand(80, 100) });
       return;
     }
+    case "toggle-hunt":
+      if (S.hunt.active) {
+        S.hunt.active = false;
+        toast("🧭 Caçada pausada. Descanse em uma cidade para recuperar estamina.");
+      } else if (S.hunt.staminaMinutes <= 0) {
+        toast("🔋 Sem estamina. Descanse em uma cidade antes de iniciar outra caçada.");
+        return;
+      } else {
+        S.hunt.active = true;
+        toast("🧭 Caçada offline ativada na rota " + S.hunt.route + ".");
+      }
+      break;
+    case "helper-capture":
+      S.helper.capture = ({ off: "new", new: "all", all: "off" })[S.helper.capture] || "off";
+      toast("🤖 Captura automática: " +
+        ({ off: "desligada", new: "espécies novas e raras", all: "todas as criaturas" })[S.helper.capture] + ".");
+      break;
+    case "helper-potion":
+      S.helper.autoPotion = !S.helper.autoPotion;
+      toast("🤖 Poção automática " + (S.helper.autoPotion ? "ligada." : "desligada."));
+      break;
     case "fish": {
       if (fishing) { /* fisgar */ 
         clearTimeout(fishing.timer);
@@ -1845,8 +1919,9 @@ function panelAction(act, id) {
       return;
     case "offline-info":
       showModal("🌙 Farm offline",
-        "<p>Seu time caça sozinho enquanto você está fora, por até <b>8 horas</b>. " +
-        "Ao voltar, você resgata moedas e XP proporcionais ao poder do time e ao nível da casa (Lv " + S.houseLevel + ").</p>",
+        "<p>Em <b>Vida &gt; Caçada offline</b>, escolha uma rota e deixe a caçada ativa. " +
+        "Ela consome até <b>8 horas de estamina</b> e calcula recompensas conforme a rota e o nível do time. " +
+        "Com a caçada pausada em uma cidade segura, a estamina se recupera.</p>",
         [{ label: "Beleza", gold: true, fn: closeModal }]);
       return;
     case "export-save": {
@@ -1895,7 +1970,7 @@ const TUTORIAL = [
   ["Batalha idle", "Seu time luta sozinho em tempo real. Acelere com os <b>10 golpes da hotbar</b> (teclas 1 a 0), cada um com recarga. Elemento com vantagem causa 50% a mais."],
   ["Capture e monte o time", "Ao derrotar um selvagem, tente <b>capturar</b> com uma esfera. Monte um time de 6, observe <b>IV, estrelas e shiny</b>, e evolua com pedras do elemento."],
   ["Desafios e vida", "Vença <b>ginásios</b>, suba na <b>arena, dungeon e torre</b>, pesque, fabrique itens, melhore sua casa e a forja. Social (guilda/chat/mercado) é simulado e rotulado."],
-  ["Offline e save", "Fechou o jogo? Seu time farma por até <b>8 horas</b>. O save fica neste navegador, com exportar/importar em <b>Mais</b>. Boa jornada, treinador!"],
+  ["Offline e save", "Em <b>Vida</b>, escolha uma rota e deixe a caçada ativa. A estamina limita o progresso offline e se recupera em uma cidade segura com a caçada pausada. O save fica neste navegador, com exportar/importar em <b>Mais</b>."],
 ];
 function showTutorial(step) {
   const page = TUTORIAL[step];
@@ -1930,31 +2005,83 @@ function showStarterChoice() {
     if (!S.tutorialDone) setTimeout(() => showTutorial(0), 450);
   }));
 }
+function processOfflineHunt(elapsedMs) {
+  const now = Date.now();
+  const route = HUNT_ROUTES.find((z) => z.name === S.hunt.route) || HUNT_ROUTES[0];
+  const elapsedMinutes = Math.min(elapsedMs / 60000, HUNT_STAMINA_MAX);
+  if (!S.hunt.active) {
+    if (zoneAt(S.player.x, S.player.y).safe) {
+      S.hunt.staminaMinutes = clamp(S.hunt.staminaMinutes + elapsedMinutes, 0, HUNT_STAMINA_MAX);
+    }
+    S.hunt.updatedAt = now;
+    return null;
+  }
+  const huntMinutes = Math.min(elapsedMinutes, Math.max(0, S.hunt.staminaMinutes));
+  if (huntMinutes < 1) {
+    S.hunt.active = false;
+    S.hunt.updatedAt = now;
+    return null;
+  }
+  S.hunt.staminaMinutes = Math.max(0, S.hunt.staminaMinutes - huntMinutes);
+  const averageLevel = S.team.map(byUid).filter(Boolean).reduce((sum, c, _, team) => sum + c.level / team.length, 0);
+  const efficiency = clamp(0.65 + (averageLevel - (route.min + route.max) / 2) * 0.025, 0.35, 1.1);
+  const battles = Math.min(300, Math.max(1, Math.floor(huntMinutes / 60 * 24 * efficiency)));
+  const commonPool = SPECIES.filter((sp) => route.elements.includes(sp.element) && sp.rarity <= 2);
+  const rarePool = SPECIES.filter((sp) => route.elements.includes(sp.element));
+  let xp = 0, coins = 0, stones = 0, captures = 0, captureAttempts = 0;
+  for (let i = 0; i < battles; i++) {
+    const sp = Math.random() < 0.12 ? choice(rarePool) : choice(commonPool.length ? commonPool : SPECIES);
+    const level = irand(route.min, route.max);
+    const enemy = newCreature(sp.id, level);
+    const wasUncaught = !(S.caught[sp.id] || 0);
+    markSeen(sp.id, false);
+    xp += Math.round((22 + level * 5) * (1 + sp.rarity * 0.2));
+    coins += 14 + level * 4;
+    S.stats.wins++;
+    if (Math.random() < 0.06 + sp.rarity * 0.015) {
+      S.bag.stones[sp.element] = (S.bag.stones[sp.element] || 0) + 1;
+      stones++;
+    }
+    const mode = S.helper.capture;
+    const wantsCapture = mode === "all" ||
+      (mode === "new" && (wasUncaught || sp.rarity >= 3 || enemy.shiny));
+    const orb = S.bag.orb > 0 ? "orb" : S.bag.orbPlus > 0 ? "orbPlus" : null;
+    if (wantsCapture && orb) {
+      captureAttempts++;
+      S.bag[orb]--;
+      const chance = clamp(0.58 - sp.rarity * 0.08 + (enemy.shiny ? 0.15 : 0) + (orb === "orbPlus" ? 0.2 : 0), 0.12, 0.92);
+      if (Math.random() < chance) {
+        enemy.hpFrac = 0.55;
+        addToCollection(enemy);
+        S.stats.captures++;
+        captures++;
+      }
+    }
+  }
+  S.player.coins += coins;
+  gainCreatureXp(activeCreature(), xp);
+  gainPlayerXp(Math.round(xp * 0.45));
+  S.hunt.active = S.hunt.staminaMinutes > 0;
+  S.hunt.updatedAt = now;
+  save();
+  return { route: route.name, minutes: huntMinutes, battles, xp, coins, stones, captures, captureAttempts,
+    stamina: Math.floor(S.hunt.staminaMinutes) };
+}
 function checkOffline() {
-  const elapsedMs = Date.now() - (S.lastSeen || Date.now());
-  const cappedMs = Math.min(elapsedMs, 8 * 60 * 60 * 1000);
-  if (cappedMs < 5 * 60 * 1000 || !S.starterChosen) return;
-  const hours = cappedMs / 3600000;
-  const power = Math.max(60, teamPower());
-  const coins = Math.round(hours * (40 + power * 0.12) * (1 + S.houseLevel * 0.08));
-  const xp = Math.round(hours * (30 + power * 0.08));
-  showModal("🌙 Enquanto você estava fora...",
-    "<p>Seu time caçou por <b>" + hours.toFixed(1).replace(".", ",") + "h</b> (máximo 8h) e juntou:</p>" +
-    "<p>🪙 <b>" + fmt(coins) + " moedas</b><br>⭐ <b>" + fmt(xp) + " XP</b> para a criatura ativa e o treinador</p>",
-    [{ label: "Resgatar", gold: true, fn: () => {
-        S.player.coins += coins;
-        gainCreatureXp(activeCreature(), xp);
-        gainPlayerXp(Math.round(xp * 0.5));
+  const elapsedMs = Math.max(0, Date.now() - (S.lastSeen || Date.now()));
+  if (elapsedMs < 60 * 1000 || !S.starterChosen) return;
+  const report = processOfflineHunt(elapsedMs);
+  if (!report) return;
+  showModal("🌙 Relatório da caçada",
+    "<p>Na rota <b>" + esc(report.route) + "</b>, seu time caçou por <b>" +
+    (report.minutes / 60).toFixed(1).replace(".", ",") + "h</b> e venceu <b>" + report.battles +
+    " encontros</b>.</p><p>⭐ <b>" + fmt(report.xp) + " XP</b><br>🪙 <b>" + fmt(report.coins) +
+    " moedas</b><br>💎 <b>" + report.stones + " pedras</b><br>🐾 <b>" + report.captures +
+    " capturas</b> (" + report.captureAttempts + " tentativas automáticas)</p><p>🔋 Estamina restante: " +
+    report.stamina + " min</p>",
+    [{ label: "Continuar", gold: true, fn: () => {
         save(); refreshTop(); closeModal();
-        toast("🌙 Recompensa offline resgatada!");
-      } },
-     { label: "Resgatar em dobro (💎 5)", fn: () => {
-        if (!spend("gems", 5)) return;
-        S.player.coins += coins * 2;
-        gainCreatureXp(activeCreature(), xp * 2);
-        gainPlayerXp(xp);
-        save(); refreshTop(); closeModal();
-        toast("🌙 Recompensa offline em dobro!");
+        toast("🌙 Recompensas da caçada adicionadas!");
       } }]);
 }
 function explore() {

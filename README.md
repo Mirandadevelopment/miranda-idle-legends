@@ -14,10 +14,10 @@ MMORPG idle de criaturas **100% original**, jogável direto no navegador, no PC 
 ## O que tem no jogo
 
 - **Mundo andável v1.1.0:** sprites anime originais em 8 direções, tiles vivos por bioma, cidades e rotas detalhadas, NPCs que passeiam, câmera suave com minimapa, WASD/setas, joystick, toque no mapa para andar, corrida e criatura seguindo sua trilha.
-- **Caça idle:** selvagens surgem na rota, batalha em tempo real, golpes na hotbar de 10 slots (teclas 1 a 0) com recarga, crítico, tipos com vantagem e status.
+- **Caça idle:** selvagens surgem na rota, batalha em tempo real, golpes na hotbar de 10 slots (teclas 1 a 0) com recarga, crítico, tipos com vantagem e status. Escolha uma rota para a caçada offline, gerencie estamina e configure o assistente para capturar espécies novas/raras ou qualquer criatura e usar poções automaticamente.
 - **Captura e coleção:** capture após derrotar, dezenas de espécies originais, 8 elementos, raridades, shiny, IV em 5 estrelas, bestiário e decks de coleção.
 - **Evolução:** evolua na cidade com pedras de evolução e nível de treinador.
-- **Progressão:** XP, level, moedas, gemas, inventário, loja, missões diárias, conquistas, passe, login de 7 dias e farm offline de até 8 horas.
+- **Progressão:** XP, level, moedas, gemas, inventário, loja, missões diárias, conquistas, passe, login de 7 dias e caçadas offline por rota com estamina e relatório de recompensas.
 - **Desafios:** ginásios com insígnias, arena com ligas, torneios, dungeon, torre infinita, chefes e eventos.
 - **Social simulado:** guilda, chat, mercado, rankings e PvP são simulados e rotulados no jogo, porque esta versão web não tem servidor multiplayer.
 - **Extras:** pesca, profissões, casa, forja, held items, incubação, laboratório, roleta, VIP, skins, códigos e configurações.
