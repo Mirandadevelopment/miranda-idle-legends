@@ -1,0 +1,31 @@
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+let fail = 0;
+function check(name, ok) {
+  console.log((ok ? 'ok' : 'FALHOU') + ' - ' + name);
+  if (!ok) fail++;
+}
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+
+check('index carrega styles.css e app.js locais', html.includes('styles.css') && html.includes('app.js'));
+check('sem CDN externo', !/https?:\/\/(cdn|unpkg|jsdelivr|fonts\.googleapis)/i.test(html + css + js));
+check('autor Allan Miranda Mirandadeveloper', /Allan Miranda/.test(html + js + readme) && /Mirandadeveloper/.test(html + js + readme));
+check('versao 1.0.0 visivel', /1\.0\.0/.test(html + js + readme));
+check('canvas do mundo presente', /<canvas/i.test(html));
+check('save localStorage', js.includes('localStorage'));
+check('farm offline', /offline/i.test(js));
+check('shiny e IV', /shiny/i.test(js) && /IV|estrela/i.test(js));
+check('evolucao com pedras', /evolu/i.test(js) && /pedra/i.test(js));
+check('hotbar de golpes', /hotbar|golpe/i.test(js));
+check('social simulado rotulado', /simulad/i.test(js));
+check('sem nome copiado de franquia', !/pok[eé]mon|pikachu|charizard/i.test(js + html));
+check('tutorial existe', fs.existsSync(path.join(root, 'docs/tutorial.md')));
+check('licenca MIT existe', fs.existsSync(path.join(root, 'LICENSE')));
+check('SECURITY existe', fs.existsSync(path.join(root, 'SECURITY.md')));
+
+if (fail) { console.error(fail + ' teste(s) falharam'); process.exit(1); }
+console.log('Todos os testes passaram.');
