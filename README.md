@@ -54,6 +54,12 @@ Endpoints ativos:
 - `POST /api/v1/forge/fuse`
 - `POST /api/v1/market/escrows`
 - `POST /api/v1/market/escrows/:id/purchase`
+- `POST /api/v1/crafting/craft`
+- `POST /api/v1/guilds/:id/gvg/:eventId/signup`
+- `POST /api/v1/guilds/:id/gvg/:eventId/score`
+- `POST /api/v1/pvp/matches/:id/command`
+- `POST /api/v1/rotations/:id/enter`
+- `POST /api/v1/seasonal/codes/redeem`
 
 O bootstrap exige `BOOTSTRAP_SECRET` por cabeçalho e deve ficar desativado fora de ambientes controlados. O serviço usa `SESSION_SECRET`, autenticação Bearer/HMAC, migration + seed PostgreSQL, transações, idempotência e relógio do servidor. Pagamentos ainda são interfaces sem provedor ativo.
 

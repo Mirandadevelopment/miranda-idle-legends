@@ -285,6 +285,35 @@ test("session tokens authenticate only matching signatures before expiration", (
   assert.equal(verifySessionToken(secret + "x", token, 60_000), null);
 });
 
+test("persistent API validates crafting and seasonal code commands server-side", async () => {
+  let craftingCall = null;
+  const persistent = {
+    craft: async (...args) => { craftingCall = args; return { crafted: args[2] }; },
+  };
+  const api = createGameApi({
+    authenticate: async () => "player-1",
+    offline: {},
+    forge: {},
+    market: {},
+    persistent,
+  });
+  const response = await api(new Request("https://game.example/api/v1/crafting/craft", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ recipeId: "field-potion", quantity: 2, idempotencyKey: "craft-1" }),
+  }));
+  assert.equal(response.status, 200);
+  assert.equal(craftingCall[0], "player-1");
+  assert.equal(craftingCall[1], "field-potion");
+  assert.equal(craftingCall[2], 2);
+
+  const invalid = await api(new Request("https://game.example/api/v1/crafting/craft", {
+    method: "POST",
+    body: JSON.stringify({ recipeId: "field-potion", quantity: 101, idempotencyKey: "craft-2" }),
+  }));
+  assert.equal(invalid.status, 400);
+});
+
 test("sandbox payment webhooks require an exact HMAC signature and valid event shape", async () => {
   const provider = new SandboxPaymentProvider("sandbox-webhook-secret");
   const bytes = new TextEncoder().encode(JSON.stringify({

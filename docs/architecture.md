@@ -30,6 +30,12 @@
 - `POST /api/v1/forge/fuse`
 - `POST /api/v1/market/escrows`
 - `POST /api/v1/market/escrows/:id/purchase`
+- `POST /api/v1/crafting/craft`
+- `POST /api/v1/guilds/:guildId/gvg/:eventId/signup`
+- `POST /api/v1/guilds/:guildId/gvg/:eventId/score`
+- `POST /api/v1/pvp/matches/:matchId/command`
+- `POST /api/v1/rotations/:rotationId/enter`
+- `POST /api/v1/seasonal/codes/redeem`
 
 `createGameApi` recebe `authenticate` e serviços já configurados. A implementação de `authenticate` deve validar uma sessão assinada no servidor; não aceite `playerId` enviado no JSON.
 Os três serviços que os handlers recebem devem ser construídos na composição da aplicação e implementados com repositórios transacionais antes de expor tráfego público; este repositório ainda não inclui servidor HTTP executável ou driver PostgreSQL.

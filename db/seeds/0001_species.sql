@@ -18,3 +18,35 @@ UPDATE species_catalog SET evolution_species_id = 'fogarim', evolution_level = 1
 UPDATE species_catalog SET evolution_species_id = 'vulkarion', evolution_level = 30 WHERE id = 'fogarim';
 UPDATE species_catalog SET evolution_species_id = 'ondalune', evolution_level = 10 WHERE id = 'marelin';
 UPDATE species_catalog SET evolution_species_id = 'abissalune', evolution_level = 30 WHERE id = 'ondalune';
+
+INSERT INTO crafting_recipes
+  (id, version, profession_id, required_level, inputs, outputs, equipment_durability)
+VALUES
+  ('field-potion', 1, 'alchemy', 1, '{"herb":2}', '{"potion":1}', 50)
+ON CONFLICT (id, version) DO UPDATE
+SET profession_id = EXCLUDED.profession_id,
+    required_level = EXCLUDED.required_level,
+    inputs = EXCLUDED.inputs,
+    outputs = EXCLUDED.outputs,
+    equipment_durability = EXCLUDED.equipment_durability;
+
+INSERT INTO rotations
+  (id, opens_at_ms, closes_at_ms, required_level, config)
+VALUES
+  ('outland-fringe', 0, 4102444800000, 200,
+   '{"pityThreshold":50,"keyCost":1,"access":"outland"}')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO seasonal_feature_flags
+  (key, enabled, starts_at_ms, ends_at_ms, config)
+VALUES
+  ('seasonal-launch', TRUE, 0, 4102444800000,
+   '{"shop":"temporary","doubleXp":false}')
+ON CONFLICT (key) DO NOTHING;
+
+INSERT INTO creator_codes
+  (code, creator_id, starts_at_ms, ends_at_ms, max_redemptions, config)
+VALUES
+  ('MIRANDA', 'miranda', 0, 4102444800000, 100000,
+   '{"reward":{"gems":20},"attribution":"creator"}')
+ON CONFLICT (code) DO NOTHING;
