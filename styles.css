@@ -50,8 +50,9 @@ button:active{transform:scale(.97)}
 #map-actions{position:absolute;right:12px;bottom:14px;z-index:12;display:flex;flex-direction:column;gap:8px}
 .map-btn{background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--border);
   border-radius:999px;padding:11px 18px;font-weight:700;box-shadow:var(--shadow)}
-#joystick{position:absolute;left:18px;bottom:18px;width:118px;height:118px;border-radius:50%;z-index:12;
-  background:rgba(11,16,38,.35);border:2px solid rgba(255,255,255,.35);touch-action:none;backdrop-filter:blur(3px)}
+#joystick{position:absolute;left:18px;bottom:18px;width:126px;height:126px;border-radius:50%;z-index:12;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.16) 0 18%,transparent 19%),conic-gradient(from 22.5deg,rgba(255,255,255,.10) 0 12.5%,transparent 12.5% 25%,rgba(255,255,255,.10) 25% 37.5%,transparent 37.5% 50%,rgba(255,255,255,.10) 50% 62.5%,transparent 62.5% 75%,rgba(255,255,255,.10) 75% 87.5%,transparent 87.5%),rgba(11,16,38,.42);
+  border:2px solid rgba(255,209,102,.72);box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 8px rgba(255,255,255,.06);touch-action:none;backdrop-filter:blur(4px)}
 #joy-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
   transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff8,#fff2),linear-gradient(135deg,var(--accent),#fb8500);
   box-shadow:var(--shadow)}
@@ -184,5 +185,5 @@ textarea{width:100%;min-height:90px;resize:vertical}
   .move .mn{display:none}
   .move{min-height:44px}
   #bottomnav button{font-size:10px}
-  #joystick{width:104px;height:104px}
+  #joystick{width:112px;height:112px}
 }

@@ -3,6 +3,16 @@
 Todas as mudanças importantes do Miranda Idle Legends ficam aqui.
 Formato baseado em Keep a Changelog, versionamento semântico.
 
+## [1.1.0] - 2026-12-26
+
+### Melhorado
+- Andar pelos mapas refeito: sprites anime originais detalhados em 8 direções para treinador e NPCs, com cabelo, olhos, roupa, mochila, braços, pernas e sombra.
+- Criaturas no mapa com corpo desenhado por código, cauda, asas/chifres/folhas por elemento, rosto, patas e salto ao seguir.
+- Tiles vivos por bioma, grama alta e flores animadas, caminhos de pedra, água com margem e ondas, prédios com telhado, janelas, toldo, porta e placa, árvores, pedras, cercas, postes e placas de rota.
+- Câmera suave com olhar à frente, minimapa, partículas de passo e ambiente.
+- Movimento em 8 direções, corrida com Shift ou joystick no limite, toque no mapa para andar até o ponto e joystick com zona morta.
+- NPCs passeiam com pausa e direção própria; criatura ativa segue a trilha real do treinador; selvagens vagam pela rota.
+
 ## [1.0.0] - 2026-12-25
 
 ### Adicionado

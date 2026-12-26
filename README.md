@@ -1,6 +1,6 @@
 # Miranda Idle Legends
 
-**Versão 1.0.0** · By **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brazil.
+**Versão 1.1.0** · By **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brazil.
 
 MMORPG idle de criaturas **100% original**, jogável direto no navegador, no PC e no celular. Sem download, sem instalação, sem conta. Seu time caça, evolui e coleta sozinho, até com você offline.
 
@@ -13,7 +13,7 @@ MMORPG idle de criaturas **100% original**, jogável direto no navegador, no PC 
 
 ## O que tem no jogo
 
-- **Mundo andável:** personagem anda pelos mapas com WASD/setas ou joystick de toque, câmera segue, criatura acompanha, cidades e rotas com prédios, moradores e colisão.
+- **Mundo andável v1.1.0:** sprites anime originais em 8 direções, tiles vivos por bioma, cidades e rotas detalhadas, NPCs que passeiam, câmera suave com minimapa, WASD/setas, joystick, toque no mapa para andar, corrida e criatura seguindo sua trilha.
 - **Caça idle:** selvagens surgem na rota, batalha em tempo real, golpes na hotbar de 10 slots (teclas 1 a 0) com recarga, crítico, tipos com vantagem e status.
 - **Captura e coleção:** capture após derrotar, dezenas de espécies originais, 8 elementos, raridades, shiny, IV em 5 estrelas, bestiário e decks de coleção.
 - **Evolução:** evolua na cidade com pedras de evolução e nível de treinador.
