@@ -14,6 +14,7 @@ Formato baseado em Keep a Changelog, versionamento semântico.
 - Migration inicial para progresso offline, espécies/criaturas, forja auditável, ledger append-only, escrow, profissões, guildas/GvG, PvP, rotações, eventos e pagamentos desacoplados.
 - Seed original de espécies iniciais e testes determinísticos para fórmulas e validações críticas.
 - Workflow CI com typecheck e testes da nova base, preservando os testes do cliente atual.
+- Provider sandbox de pagamento com webhook HMAC e publisher da outbox PostgreSQL.
 
 ## [1.1.0] - 2026-12-26
 

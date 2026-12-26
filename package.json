@@ -8,7 +8,8 @@
     "test": "npm run typecheck && tsx --test tests/*.test.mjs",
     "test:legacy": "node tests/test_game.cjs",
     "server": "tsx src/server/main.ts",
-    "migrate": "tsx src/infrastructure/postgres/migrate.ts"
+    "migrate": "tsx src/infrastructure/postgres/migrate.ts",
+    "outbox": "tsx src/infrastructure/postgres/publish-outbox.ts"
   },
   "dependencies": {
     "pg": "8.23.1"
