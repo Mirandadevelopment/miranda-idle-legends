@@ -1,6 +1,6 @@
 # Tutorial completo · Miranda Idle Legends
 
-By Allan Miranda (Mirandadeveloper), Magé, RJ. Versão 1.0.0.
+By Allan Miranda (Mirandadeveloper), Magé, RJ. Versão 1.1.0.
 
 Este tutorial explica como o jogo funciona e como usar cada sistema. Miranda Idle Legends é um MMORPG idle de criaturas original, jogável no navegador, no PC e no celular.
 
@@ -13,11 +13,13 @@ Este tutorial explica como o jogo funciona e como usar cada sistema. Miranda Idl
 
 ## 2. Andar pelos mapas
 
-- **PC:** WASD ou setas do teclado.
-- **Celular:** joystick virtual na tela, arrastando o dedo.
-- A câmera segue o personagem e sua criatura ativa anda atrás de você.
-- Prédios, árvores e cercas têm colisão. Portas e placas mudam de área: cidade, rotas de caça e regiões novas conforme seu nível.
-- Moradores andam pela cidade. Toque neles para conversar e pegar dicas ou missões.
+- **PC:** WASD ou setas, inclusive diagonais. Segure **Shift** para correr.
+- **Celular:** joystick virtual ou **toque no ponto do mapa** para o treinador andar até lá. Empurrar o joystick até o fim também corre.
+- Personagem, moradores e criaturas têm sprites anime originais em **8 direções**, com passada, braços, cabelo, roupa e sombra.
+- A câmera segue suave, olha um pouco à frente e o **minimapa** mostra cidades, rotas, moradores, sua posição e destino do toque.
+- Sua criatura ativa segue a **trilha real** dos seus passos, sem cortar caminho pelo mapa.
+- Tiles mudam por bioma: grama e flores balançando, grama alta, areia, neve, lava, água animada, caminhos de pedra, postes, placas, cercas e prédios detalhados.
+- Prédios, árvores, pedras, postes e água têm colisão. Moradores passeiam, param e mudam de direção. Chegue perto e toque em **Explorar** para conversar.
 
 ## 3. Caça e batalha idle
 
