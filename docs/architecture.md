@@ -20,6 +20,7 @@
 - `ServerOfflineClaimService` lê o cursor bloqueado da persistência e usa `Clock` injetado pelo servidor; a transação deve atualizar cursor, recompensas e log de idempotência atomicamente.
 - Forja e compra de escrow exigem transação e locks da persistência. Os locks de idempotência devem serializar chamadas repetidas por jogador/escopo/chave; a seed da forja vem de uma fonte criptograficamente segura do servidor e é persistida para auditoria/replay.
 - O ledger é append-only por contrato. A role de runtime do banco deve ter somente `INSERT` e `SELECT` na tabela `currency_ledger`.
+- Providers financeiros ficam atrás de `PaymentProviderAdapter`. O provider sandbox valida webhooks HMAC e não cria cobrança real.
 - Eventos de domínio devem ser gravados em `domain_outbox` na mesma transação da mudança de estado; um worker separado pode publicá-los com entrega pelo menos uma vez e consumidores idempotentes.
 - `PaymentProviderAdapter` apenas define a fronteira. Webhooks devem ser autenticados e deduplicados antes de alterar intents; não há integração financeira ativa neste scaffold.
 
