@@ -18,6 +18,8 @@ check('versao 1.1.0 visivel', /1\.1\.0/.test(html + js + readme));
 check('canvas do mundo presente', /<canvas/i.test(html));
 check('save localStorage', js.includes('localStorage'));
 check('farm offline', /offline/i.test(js));
+check('caçada offline tem rotas selecionáveis e estamina', js.includes('HUNT_ROUTES') && js.includes('HUNT_STAMINA_MAX') && js.includes('processOfflineHunt'));
+check('assistente tem captura automática e poção', js.includes('helper-capture') && js.includes('helper-potion') && js.includes('autoCapture'));
 check('shiny e IV', /shiny/i.test(js) && /IV|estrela/i.test(js));
 check('evolucao com pedras', /evolu/i.test(js) && /pedra/i.test(js));
 check('hotbar de golpes', /hotbar|golpe/i.test(js));
