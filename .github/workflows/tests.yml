@@ -20,5 +20,9 @@ jobs:
           node-version: 22
       - name: Sintaxe do jogo
         run: node --check app.js
-      - name: Testes
-        run: node tests/test_game.js
+      - name: Instalar ferramentas tipadas
+        run: npm ci
+      - name: Typecheck e testes de domínio
+        run: npm test
+      - name: Testes do cliente legado
+        run: npm run test:legacy
