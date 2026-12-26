@@ -57,6 +57,8 @@ Endpoints ativos:
 
 O bootstrap exige `BOOTSTRAP_SECRET` por cabeçalho e deve ficar desativado fora de ambientes controlados. O serviço usa `SESSION_SECRET`, autenticação Bearer/HMAC, migration + seed PostgreSQL, transações, idempotência e relógio do servidor. Pagamentos ainda são interfaces sem provedor ativo.
 
+No cliente, a seção **Mais > Servidor autoritativo** permite configurar a URL da API e um Bearer temporário em `sessionStorage`. O save local não contém o token. O modo autoritativo é opcional; sem URL configurada, o jogo continua funcionando com o save existente.
+
 Tutorial completo, sistema por sistema: [docs/tutorial.md](docs/tutorial.md).
 
 ## Estrutura do projeto
@@ -80,7 +82,7 @@ O cliente continua sem dependências de runtime/CDN. A nova base usa o compilado
 
 ## Segurança
 
-- O cliente atual ainda salva no navegador; a API modular não está implantada nem conectada ao jogo.
+- O cliente local continua salvando no navegador; a API servidor pode ser usada opcionalmente pelo campo de conexão em Mais.
 - Não há login, pagamento ou saque ativos nesta versão.
 - Workflows com permissões mínimas e actions pinadas por SHA completo.
 - Achou uma falha? Veja [SECURITY.md](SECURITY.md).

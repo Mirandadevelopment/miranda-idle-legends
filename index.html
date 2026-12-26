@@ -116,7 +116,24 @@
       <div id="modal-actions"></div>
     </div>
   </div>
+  <details id="server-settings">
+    <summary>🌐 Conexão da API</summary>
+    <form>
+      <label>URL da API
+        <input name="url" type="url" maxlength="256" placeholder="https://api.example.com" required>
+      </label>
+      <label>Bearer temporário
+        <input name="token" type="password" maxlength="4096" autocomplete="off" placeholder="Token do provider de identidade">
+      </label>
+      <div class="server-actions">
+        <button class="btn" type="submit">Conectar API</button>
+        <button class="btn plain" type="button" data-action="claim">Sincronizar idle</button>
+      </div>
+      <p id="server-status" role="status" aria-live="polite"></p>
+    </form>
+  </details>
 </div>
+<script src="src/client/api-client.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
