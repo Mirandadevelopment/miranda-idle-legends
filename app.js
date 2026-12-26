@@ -136,7 +136,7 @@ function defaultState() {
     missionsClaimed: [], missionsDate: "", badges: [], arenaRating: 1000, towerFloor: 1, dungeonFloor: 1,
     houseLevel: 1, professions: { pesca: 1, mineracao: 1, herbalismo: 1, forja: 1 },
     guild: null, guildCoins: 0, decks: {}, seen: {}, caught: {},
-    settings: { sound: true, vibration: true, quality: "alta", auto: true, speed: 1, serverUrl: "" },
+    settings: { sound: true, vibration: true, quality: "alta", auto: true, speed: 1 },
     lastSeen: Date.now(), lastDaily: "", codesUsed: [], chat: [],
   };
 }
@@ -1537,12 +1537,6 @@ const PANELS = {
       (st[key] ? "Ligado ✅" : "Desligado") + "</button></div>";
     return '<h3 class="section-title">Configurações</h3>' +
       row("🔊 Sons do jogo", "sound") + row("📳 Vibração", "vibration") + row("🤖 Batalha automática", "auto") +
-      '<h3 class="section-title">Servidor autoritativo (opcional)</h3>' +
-      '<p class="note">Configure a URL da API e cole temporariamente o Bearer obtido pelo seu provider de identidade. O token não é gravado no save local.</p>' +
-      '<div class="chat-row"><input type="text" id="server-url" maxlength="256" placeholder="https://api.example.com" value="' +
-      esc(st.serverUrl || "") + '"><button class="btn" data-act="server-connect">Conectar API</button></div>' +
-      '<div class="chat-row"><input type="text" id="server-token" maxlength="4096" placeholder="Bearer temporário">' +
-      '<button class="btn plain" data-act="server-offline">Sincronizar idle offline</button></div>' +
       '<div class="switch-row"><span>🎨 Qualidade gráfica</span><button class="btn plain" data-act="quality">' +
       (st.quality === "alta" ? "Alta" : "Economia") + "</button></div>" +
       '<div class="switch-row"><span>⏩ Velocidade da batalha</span><button class="btn plain" data-act="speed">x' + st.speed + "</button></div>" +
@@ -1913,30 +1907,6 @@ function panelAction(act, id) {
     case "speed":
       S.settings.speed = S.settings.speed >= 3 ? 1 : S.settings.speed + 1;
       toast("Velocidade da batalha: x" + S.settings.speed); break;
-    case "server-connect": {
-      const url = (($("#server-url") && $("#server-url").value) || "").trim();
-      if (!/^https?:\/\//i.test(url)) { toast("URL da API inválida. Use http:// ou https://."); return; }
-      S.settings.serverUrl = url;
-      if (window.GameApiClient) {
-        const token = (($("#server-token") && $("#server-token").value) || "").trim();
-        if (token) sessionStorage.setItem("mirandaApiToken", token);
-        const client = new window.GameApiClient(url, () => sessionStorage.getItem("mirandaApiToken") || "");
-        client.health().then(() => toast("🌐 API conectada e saudável.")).catch((error) =>
-          toast("Falha ao conectar à API: " + error.message));
-      } else toast("Cliente da API não carregado.");
-      break;
-    }
-    case "server-offline": {
-      const url = S.settings.serverUrl || (($("#server-url") && $("#server-url").value) || "").trim();
-      const token = (($("#server-token") && $("#server-token").value) || "").trim();
-      if (token) sessionStorage.setItem("mirandaApiToken", token);
-      if (!url || !window.GameApiClient) { toast("Configure e conecte a API primeiro."); return; }
-      const client = new window.GameApiClient(url, () => sessionStorage.getItem("mirandaApiToken") || "");
-      client.claimOfflineProgress().then((report) =>
-        toast("🌐 Servidor: +" + report.xp + " XP, " + report.captures + "/" + report.captureAttempts + " capturas.")
-      ).catch((error) => toast("Falha no idle server: " + error.message));
-      break;
-    }
     case "tutorial": showTutorial(0); return;
     case "controls":
       showModal("🎮 Controles",

@@ -21,4 +21,6 @@ test("browser API client exposes authenticated endpoints and propagates API erro
   assert.equal(calls[0].options.headers.get("authorization"), "Bearer token-1");
   await assert.rejects(client.claimOfflineProgress(), (error) =>
     error.status === 403 && error.code === "FORBIDDEN");
+  assert.throws(() => new factory("http://api.example", () => ""), /HTTPS/);
+  assert.doesNotThrow(() => new factory("http://localhost:3000", () => ""));
 });

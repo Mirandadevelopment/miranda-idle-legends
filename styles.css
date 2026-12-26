@@ -59,6 +59,16 @@ button:active{transform:scale(.97)}
 #toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;max-width:92%;
   background:rgba(11,16,38,.94);border:1px solid var(--accent);color:var(--text);border-radius:14px;
   padding:10px 16px;font-size:14px;text-align:center;box-shadow:var(--shadow)}
+#server-settings{position:fixed;top:62px;right:12px;z-index:50;width:min(360px,calc(100vw - 24px));
+  background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+#server-settings summary{cursor:pointer;padding:10px 14px;font-weight:700}
+#server-settings form{display:grid;gap:8px;padding:0 12px 12px}
+#server-settings label{font-size:12px;color:var(--muted)}
+#server-settings input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text)}
+#server-settings .server-actions{display:flex;gap:8px}
+#server-settings .server-actions button{flex:1;font-size:12px}
+#server-status{margin:0;font-size:12px;color:var(--muted)}
 
 /* Batalha */
 #battle{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:20;
