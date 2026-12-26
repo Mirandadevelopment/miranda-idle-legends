@@ -43,6 +43,22 @@ npm run test:legacy
 
 `npm test` executa o typecheck estrito e os testes unitários seedados. `npm run test:legacy` mantém as verificações do cliente atual. A migration deve ser aplicada por um runner versionado dentro de uma transação, em ambiente PostgreSQL, antes de conectar repositórios.
 
+## Runtime PostgreSQL
+
+```sh
+docker run -d --name miranda-postgres \
+  -e POSTGRES_DB=miranda -e POSTGRES_USER=miranda -e POSTGRES_PASSWORD=miranda \
+  -p 5432:5432 postgres:17.7
+npm ci
+npm run migrate
+DATABASE_URL=postgresql://miranda:miranda@127.0.0.1:5432/miranda \
+SESSION_SECRET=replace-with-at-least-32-random-characters \
+BOOTSTRAP_SECRET=replace-with-a-long-random-bootstrap-secret \
+npm run server
+```
+
+`/health` valida a conexão. O bootstrap cria o jogador só quando a chamada envia o segredo configurado no cabeçalho `X-Bootstrap-Secret` e retorna um Bearer temporário. Em produção, substitua o bootstrap por um provider de identidade real e remova a rota.
+
 ## Próximas etapas
 
 1. Concretizar `TransactionManager` e repositórios PostgreSQL, com lock otimista/pessimista, execução das migrations e testes de integração.

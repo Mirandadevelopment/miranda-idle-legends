@@ -32,6 +32,31 @@ MMORPG idle de criaturas **100% original**, jogável direto no navegador, no PC 
 5. Monte um time de 6, evolua, vença ginásios e suba na arena.
 6. Feche o jogo tranquilo: ao voltar, a recompensa offline espera por você.
 
+## API modular e PostgreSQL
+
+A primeira base autoritativa já pode ser executada separadamente do cliente estático:
+
+```sh
+cp .env.example .env
+docker run -d --name miranda-postgres \
+  -e POSTGRES_DB=miranda -e POSTGRES_USER=miranda -e POSTGRES_PASSWORD=miranda \
+  -p 5432:5432 postgres:17.7
+npm ci
+npm run migrate
+npm run server
+```
+
+Endpoints ativos:
+
+- `GET /health`
+- `POST /api/v1/session/bootstrap`
+- `POST /api/v1/idle/claim`
+- `POST /api/v1/forge/fuse`
+- `POST /api/v1/market/escrows`
+- `POST /api/v1/market/escrows/:id/purchase`
+
+O bootstrap exige `BOOTSTRAP_SECRET` por cabeçalho e deve ficar desativado fora de ambientes controlados. O serviço usa `SESSION_SECRET`, autenticação Bearer/HMAC, migration + seed PostgreSQL, transações, idempotência e relógio do servidor. Pagamentos ainda são interfaces sem provedor ativo.
+
 Tutorial completo, sistema por sistema: [docs/tutorial.md](docs/tutorial.md).
 
 ## Estrutura do projeto

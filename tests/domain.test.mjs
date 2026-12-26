@@ -9,6 +9,7 @@ import { activateMega, calculateMonsterStats, evolveMonster, expireMega } from "
 import { seededRandom } from "../src/domain/random.ts";
 import { withPostgresTransaction } from "../src/infrastructure/postgres/transaction.ts";
 import { createGameApi } from "../src/server/api.ts";
+import { createSessionToken, verifySessionToken } from "../src/server/session.ts";
 import {
   applyCraft,
   canEnterRotation,
@@ -272,4 +273,12 @@ test("PostgreSQL transaction wrapper commits success and rolls back errors", asy
   statements.length = 0;
   await assert.rejects(withPostgresTransaction(pool, async () => { throw new Error("failure"); }), /failure/);
   assert.deepEqual(statements, ["BEGIN", "ROLLBACK", "RELEASE"]);
+});
+
+test("session tokens authenticate only matching signatures before expiration", () => {
+  const secret = "unit-test-secret-with-at-least-32-characters";
+  const token = createSessionToken(secret, "11111111-1111-4111-8111-111111111111", 60_000, 1_000);
+  assert.equal(verifySessionToken(secret, token, 60_000)?.sub, "11111111-1111-4111-8111-111111111111");
+  assert.equal(verifySessionToken(secret, token, 61_001), null);
+  assert.equal(verifySessionToken(secret + "x", token, 60_000), null);
 });

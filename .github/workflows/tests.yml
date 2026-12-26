@@ -11,6 +11,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: miranda
+          POSTGRES_USER: miranda
+          POSTGRES_PASSWORD: miranda
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U miranda -d miranda"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v6
         with:
@@ -26,3 +40,21 @@ jobs:
         run: npm test
       - name: Testes do cliente legado
         run: npm run test:legacy
+      - name: Migrar PostgreSQL e aplicar seeds
+        env:
+          DATABASE_URL: postgresql://miranda:miranda@127.0.0.1:5432/miranda
+        run: npm run migrate
+      - name: Smoke test da API com PostgreSQL
+        env:
+          DATABASE_URL: postgresql://miranda:miranda@127.0.0.1:5432/miranda
+          SESSION_SECRET: ci-session-secret-with-at-least-32-characters
+          BOOTSTRAP_SECRET: ci-bootstrap-secret
+          PORT: "8080"
+        run: |
+          npm run server >/tmp/miranda-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/health >/tmp/miranda-health.json; then break; fi
+            sleep 1
+          done
+          cat /tmp/miranda-health.json
+          test "$(node -p "JSON.parse(require('fs').readFileSync('/tmp/miranda-health.json','utf8')).ok")" = "true"
