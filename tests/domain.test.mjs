@@ -8,6 +8,8 @@ import { calculateOfflineProgress } from "../src/domain/offline.ts";
 import { activateMega, calculateMonsterStats, evolveMonster, expireMega } from "../src/domain/monster.ts";
 import { seededRandom } from "../src/domain/random.ts";
 import { withPostgresTransaction } from "../src/infrastructure/postgres/transaction.ts";
+import { createHmac } from "node:crypto";
+import { SandboxPaymentProvider } from "../src/infrastructure/payments/sandbox-provider.ts";
 import { createGameApi } from "../src/server/api.ts";
 import { createSessionToken, verifySessionToken } from "../src/server/session.ts";
 import {
@@ -281,4 +283,19 @@ test("session tokens authenticate only matching signatures before expiration", (
   assert.equal(verifySessionToken(secret, token, 60_000)?.sub, "11111111-1111-4111-8111-111111111111");
   assert.equal(verifySessionToken(secret, token, 61_001), null);
   assert.equal(verifySessionToken(secret + "x", token, 60_000), null);
+});
+
+test("sandbox payment webhooks require an exact HMAC signature and valid event shape", async () => {
+  const provider = new SandboxPaymentProvider("sandbox-webhook-secret");
+  const bytes = new TextEncoder().encode(JSON.stringify({
+    providerEventId: "evt_1",
+    intentId: "intent_1",
+    status: "settled",
+  }));
+  const signature = createHmac("sha256", "sandbox-webhook-secret").update(bytes).digest("hex");
+  const event = await provider.verifyWebhook(bytes, signature);
+  assert.equal(event.providerEventId, "evt_1");
+  assert.equal(event.intentId, "intent_1");
+  assert.equal(event.status, "settled");
+  await assert.rejects(provider.verifyWebhook(bytes, "0".repeat(signature.length)), /signature mismatch/i);
 });
