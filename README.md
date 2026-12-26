@@ -40,17 +40,23 @@ Tutorial completo, sistema por sistema: [docs/tutorial.md](docs/tutorial.md).
 index.html      tela do jogo
 styles.css      visual premium responsivo
 app.js          motor do jogo (mapa, batalha, sistemas, save)
+src/domain/     modelos e regras puras TypeScript
+src/application/ casos de uso e portas transacionais
+src/server/     handler HTTP e validação de DTO
+src/infrastructure/postgres/ contratos de integração PostgreSQL
+db/migrations/  schema PostgreSQL versionado
 docs/tutorial.md tutorial detalhado em português
+docs/architecture.md limites e configuração da nova base
 tests/          testes automatizados
 .github/        CI, CodeQL e Dependabot
 ```
 
-Sem dependências externas e sem CDN: HTML, CSS e JavaScript puros.
+O cliente continua sem dependências de runtime/CDN. A nova base usa o compilador TypeScript em desenvolvimento e ainda não está conectada ao cliente nem implantada como API. Consulte [docs/architecture.md](docs/architecture.md).
 
 ## Segurança
 
-- Nenhum dado sai do seu navegador. O save fica no seu aparelho.
-- Sem login, sem senha, sem pagamento, sem moeda com saque.
+- O cliente atual ainda salva no navegador; a API modular não está implantada nem conectada ao jogo.
+- Não há login, pagamento ou saque ativos nesta versão.
 - Workflows com permissões mínimas e actions pinadas por SHA completo.
 - Achou uma falha? Veja [SECURITY.md](SECURITY.md).
 

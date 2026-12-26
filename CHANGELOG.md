@@ -3,6 +3,14 @@
 Todas as mudanças importantes do Miranda Idle Legends ficam aqui.
 Formato baseado em Keep a Changelog, versionamento semântico.
 
+## [Não lançado]
+
+### Adicionado
+- Base modular TypeScript strict para domínio, casos de uso, DTOs HTTP e contratos PostgreSQL.
+- Migration inicial para progresso offline, espécies/criaturas, forja auditável, ledger append-only, escrow, profissões, guildas/GvG, PvP, rotações, eventos e pagamentos desacoplados.
+- Seed original de espécies iniciais e testes determinísticos para fórmulas e validações críticas.
+- Workflow CI com typecheck e testes da nova base, preservando os testes do cliente atual.
+
 ## [1.1.0] - 2026-12-26
 
 ### Melhorado
