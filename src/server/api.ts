@@ -3,6 +3,7 @@ import type { FusionReceipt } from "../application/ports.ts";
 import type { OfflineClaimService } from "../application/offline-claim.ts";
 import type { ForgeService } from "../application/forge.ts";
 import type { MarketService } from "../application/market.ts";
+import type { PersistentGameStore } from "../application/ports.ts";
 import { isJsonObject, parseEscrowId, parseFusionCommand, parseIdempotencyKey, parseNewEscrowCommand } from "./dto.ts";
 
 const MAX_REQUEST_BYTES = 8_192;
@@ -12,6 +13,7 @@ export interface GameApiDependencies {
   readonly offline: OfflineClaimService;
   readonly forge: ForgeService;
   readonly market: MarketService;
+  readonly persistent?: PersistentGameStore;
 }
 
 async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
@@ -112,6 +114,88 @@ export function createGameApi(dependencies: GameApiDependencies) {
             escrow: { ...receipt.settlement.escrow, amountMinor: receipt.settlement.escrow.amountMinor.toString() },
           },
         });
+      }
+
+      if (dependencies.persistent) {
+        if (request.method === "POST" && url.pathname === "/api/v1/crafting/craft") {
+          const body = await readJsonObject(request);
+          const recipeId = typeof body?.["recipeId"] === "string" ? body["recipeId"] : null;
+          const quantity = body?.["quantity"];
+          const idempotencyKey = typeof body?.["idempotencyKey"] === "string" ? body["idempotencyKey"] : null;
+          if (!recipeId || !idempotencyKey || !Number.isInteger(quantity) ||
+              Number(quantity) < 1 || Number(quantity) > 100) {
+            return json({ error: "INVALID_INPUT" }, 400);
+          }
+          return json(await dependencies.persistent.craft(playerId, recipeId, Number(quantity), idempotencyKey));
+        }
+
+        const gvgSignup = url.pathname.match(/^\/api\/v1\/guilds\/([a-zA-Z0-9_-]+)\/gvg\/([a-zA-Z0-9_-]+)\/signup$/);
+        if (request.method === "POST" && gvgSignup) {
+          await dependencies.persistent.guildSignup(playerId, gvgSignup[1]!, gvgSignup[2]!);
+          return json({ ok: true }, 201);
+        }
+
+        const gvgScore = url.pathname.match(/^\/api\/v1\/guilds\/([a-zA-Z0-9_-]+)\/gvg\/([a-zA-Z0-9_-]+)\/score$/);
+        if (request.method === "POST" && gvgScore) {
+          const body = await readJsonObject(request);
+          const objectivePoints = body?.["objectivePoints"];
+          const bossDamage = body?.["bossDamage"];
+          if (!Number.isSafeInteger(objectivePoints) || Number(objectivePoints) < 0 ||
+              !Number.isSafeInteger(bossDamage) || Number(bossDamage) < 0) {
+            return json({ error: "INVALID_INPUT" }, 400);
+          }
+          await dependencies.persistent.recordGvgScore(gvgScore[1]!, gvgScore[2]!, Number(objectivePoints), Number(bossDamage));
+          return json({ ok: true }, 200);
+        }
+
+        const pvpCommand = url.pathname.match(/^\/api\/v1\/pvp\/matches\/([a-zA-Z0-9_-]+)\/command$/);
+        if (request.method === "POST" && pvpCommand) {
+          const body = await readJsonObject(request);
+          const turn = body?.["turn"];
+          const sequence = body?.["sequence"];
+          const action = body?.["action"];
+          const payload = body?.["payload"];
+          if (!Number.isSafeInteger(turn) || Number(turn) < 0 ||
+              !Number.isSafeInteger(sequence) || Number(sequence) < 0 ||
+              (action !== "move" && action !== "switch" && action !== "use-item") ||
+              typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+            return json({ error: "INVALID_INPUT" }, 400);
+          }
+          const safePayload: Record<string, string | number> = {};
+          for (const [key, value] of Object.entries(payload)) {
+            if (key.length > 64 || (typeof value !== "string" && typeof value !== "number")) {
+              return json({ error: "INVALID_INPUT" }, 400);
+            }
+            if (typeof value === "number" && !Number.isSafeInteger(value)) {
+              return json({ error: "INVALID_INPUT" }, 400);
+            }
+            safePayload[key] = value;
+          }
+          const resultHash = await dependencies.persistent.submitPvpCommand(
+            playerId,
+            pvpCommand[1]!,
+            Number(turn),
+            Number(sequence),
+            action,
+            safePayload,
+          );
+          return json({ resultHash }, 202);
+        }
+
+        const rotation = url.pathname.match(/^\/api\/v1\/rotations\/([a-zA-Z0-9_-]+)\/enter$/);
+        if (request.method === "POST" && rotation) {
+          await dependencies.persistent.enterRotation(playerId, rotation[1]!);
+          return json({ ok: true }, 201);
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/v1/seasonal/codes/redeem") {
+          const body = await readJsonObject(request);
+          const code = typeof body?.["code"] === "string" ? body["code"] : null;
+          const idempotencyKey = typeof body?.["idempotencyKey"] === "string" ? body["idempotencyKey"] : null;
+          if (!code || !idempotencyKey) return json({ error: "INVALID_INPUT" }, 400);
+          await dependencies.persistent.redeemSeasonalCode(playerId, code, idempotencyKey);
+          return json({ ok: true }, 201);
+        }
       }
 
       return json({ error: "NOT_FOUND" }, 404);

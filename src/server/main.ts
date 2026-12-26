@@ -3,6 +3,7 @@ import pg from "pg";
 import { createGameApi } from "./api.ts";
 import { verifySessionToken, createSessionToken } from "./session.ts";
 import { PostgresTransactionManager } from "../infrastructure/postgres/postgres-transactions.ts";
+import { PostgresPersistentStore } from "../infrastructure/postgres/postgres-persistent-store.ts";
 import { ServerOfflineClaimService } from "../../src/application/offline-claim.ts";
 import { ForgeService } from "../../src/application/forge.ts";
 import { MarketService } from "../../src/application/market.ts";
@@ -76,6 +77,7 @@ async function main(): Promise<void> {
     { nextSeed: secureRandomSeed },
   );
   const market = new MarketService(transactions, clock);
+  const persistent = new PostgresPersistentStore(pool);
   const api = createGameApi({
     authenticate: async (request) => {
       const authorization = request.headers.get("authorization");
@@ -85,6 +87,7 @@ async function main(): Promise<void> {
     offline,
     forge,
     market,
+    persistent,
   });
 
   const server = http.createServer(async (incoming, native) => {
@@ -126,6 +129,15 @@ async function main(): Promise<void> {
            VALUES ($1, $2, 0, 1, 0)
            ON CONFLICT (player_id) DO NOTHING`,
           [playerId, Date.now()],
+        );
+        await pool.query(
+          `INSERT INTO player_inventory (player_id, item_id, quantity)
+           VALUES
+             ($1, 'herb', 10),
+             ($1, 'potion', 0),
+             ($1, 'ore', 10)
+           ON CONFLICT (player_id, item_id) DO NOTHING`,
+          [playerId],
         );
         const token = createSessionToken(sessionSecret, playerId, 24 * 60 * 60 * 1000);
         native.statusCode = 201;

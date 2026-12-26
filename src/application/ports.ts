@@ -71,6 +71,29 @@ export interface TransactionManager {
   transaction<T>(operation: (transaction: GameTransaction) => Promise<T>): Promise<T>;
 }
 
+export interface PersistentGameStore {
+  craft(playerId: string, recipeId: string, quantity: number, idempotencyKey: string): Promise<Record<string, unknown>>;
+  guildSignup(playerId: string, guildId: string, eventId: string): Promise<void>;
+  recordGvgScore(guildId: string, eventId: string, objectivePoints: number, bossDamage: number): Promise<void>;
+  submitPvpCommand(
+    playerId: string,
+    matchId: string,
+    turn: number,
+    sequence: number,
+    action: "move" | "switch" | "use-item",
+    payload: Readonly<Record<string, string | number>>,
+  ): Promise<string>;
+  enterRotation(playerId: string, rotationId: string): Promise<void>;
+  redeemSeasonalCode(playerId: string, code: string, idempotencyKey: string): Promise<void>;
+  processPaymentWebhook(
+    playerId: string,
+    provider: string,
+    providerEventId: string,
+    intentId: string,
+    status: "authorized" | "settled" | "refunded" | "failed",
+  ): Promise<void>;
+}
+
 export interface OfflineConfiguration {
   readonly maxOfflineMs: number;
   readonly rates: OfflineRates;

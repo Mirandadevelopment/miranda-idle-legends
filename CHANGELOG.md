@@ -8,6 +8,7 @@ Formato baseado em Keep a Changelog, versionamento semântico.
 ### Adicionado
 - Base modular TypeScript strict para domínio, casos de uso, DTOs HTTP e contratos PostgreSQL.
 - Runtime HTTP Node.js com health check, sessão HMAC temporária, bootstrap controlado e endpoints de idle/forja/market.
+- Endpoints persistentes de crafting, guilda/GvG, PvP, rotações sazonais e códigos de criador.
 - Repositórios PostgreSQL concretos para cursor offline, forja auditável e escrow com transações.
 - Migration runner com seed idempotente e configuração Docker.
 - Migration inicial para progresso offline, espécies/criaturas, forja auditável, ledger append-only, escrow, profissões, guildas/GvG, PvP, rotações, eventos e pagamentos desacoplados.
