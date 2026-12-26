@@ -1,0 +1,65 @@
+# Miranda Idle Legends
+
+**Versão 1.0.0** · By **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brazil.
+
+MMORPG idle de criaturas **100% original**, jogável direto no navegador, no PC e no celular. Sem download, sem instalação, sem conta. Seu time caça, evolui e coleta sozinho, até com você offline.
+
+> Criaturas, nomes, arte e sistemas são originais de Mirandadeveloper. Este projeto não usa Pokémon nem material de terceiros.
+
+## Jogar agora
+
+- **GitHub Pages:** https://mirandadevelopment.github.io/miranda-idle-legends/
+- **Local:** baixe o ZIP em Code > Download ZIP, extraia e abra `index.html` no navegador. Ou rode `python3 -m http.server 8000` na pasta e abra `http://localhost:8000`.
+
+## O que tem no jogo
+
+- **Mundo andável:** personagem anda pelos mapas com WASD/setas ou joystick de toque, câmera segue, criatura acompanha, cidades e rotas com prédios, moradores e colisão.
+- **Caça idle:** selvagens surgem na rota, batalha em tempo real, golpes na hotbar de 10 slots (teclas 1 a 0) com recarga, crítico, tipos com vantagem e status.
+- **Captura e coleção:** capture após derrotar, dezenas de espécies originais, 8 elementos, raridades, shiny, IV em 5 estrelas, bestiário e decks de coleção.
+- **Evolução:** evolua na cidade com pedras de evolução e nível de treinador.
+- **Progressão:** XP, level, moedas, gemas, inventário, loja, missões diárias, conquistas, passe, login de 7 dias e farm offline de até 8 horas.
+- **Desafios:** ginásios com insígnias, arena com ligas, torneios, dungeon, torre infinita, chefes e eventos.
+- **Social simulado:** guilda, chat, mercado, rankings e PvP são simulados e rotulados no jogo, porque esta versão web não tem servidor multiplayer.
+- **Extras:** pesca, profissões, casa, forja, held items, incubação, laboratório, roleta, VIP, skins, códigos e configurações.
+- **Save:** automático no navegador (localStorage), com exportar, importar e resetar.
+
+## Como jogar
+
+1. Abra o jogo e escolha sua criatura inicial.
+2. Ande pela cidade e entre numa rota de caça.
+3. Seu time luta sozinho. Use os golpes da hotbar para acelerar.
+4. Quando um selvagem cair, tente capturar com uma esfera.
+5. Monte um time de 6, evolua, vença ginásios e suba na arena.
+6. Feche o jogo tranquilo: ao voltar, a recompensa offline espera por você.
+
+Tutorial completo, sistema por sistema: [docs/tutorial.md](docs/tutorial.md).
+
+## Estrutura do projeto
+
+```
+index.html      tela do jogo
+styles.css      visual premium responsivo
+app.js          motor do jogo (mapa, batalha, sistemas, save)
+docs/tutorial.md tutorial detalhado em português
+tests/          testes automatizados
+.github/        CI, CodeQL e Dependabot
+```
+
+Sem dependências externas e sem CDN: HTML, CSS e JavaScript puros.
+
+## Segurança
+
+- Nenhum dado sai do seu navegador. O save fica no seu aparelho.
+- Sem login, sem senha, sem pagamento, sem moeda com saque.
+- Workflows com permissões mínimas e actions pinadas por SHA completo.
+- Achou uma falha? Veja [SECURITY.md](SECURITY.md).
+
+## Versões
+
+Histórico em [CHANGELOG.md](CHANGELOG.md). Releases em https://github.com/Mirandadevelopment/miranda-idle-legends/releases
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).
+
+Feito por **Allan Miranda (Mirandadeveloper)**. Sugestões e desafios são bem-vindos nas Issues.

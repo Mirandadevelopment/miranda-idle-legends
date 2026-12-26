@@ -1,0 +1,25 @@
+# Segredos nunca entram no repo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+credentials*
+*secret*
+token*
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node, se um dia entrar
+node_modules/
+npm-debug.log*
+
+# Saves locais de teste
+*.save.json

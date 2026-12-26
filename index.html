@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<meta name="description" content="Miranda Idle Legends v1.0.0 — MMORPG idle de criaturas originais, jogável no navegador. Por Allan Miranda (Mirandadeveloper), Magé, RJ.">
+<title>Miranda Idle Legends v1.0.0 — Mirandadeveloper</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- Barra superior -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">◆</div>
+      <div class="brand-text">
+        <strong>Miranda Idle Legends</strong>
+        <span>v1.0.0 · Allan Miranda · Mirandadeveloper · Magé, RJ</span>
+      </div>
+    </div>
+    <div class="resources" role="status" aria-label="Recursos">
+      <span class="res" title="Nível do treinador">⭐ <b id="res-level">1</b></span>
+      <span class="res" title="Moedas">🪙 <b id="res-coins">0</b></span>
+      <span class="res" title="Gemas">💎 <b id="res-gems">0</b></span>
+      <span class="res" title="Esferas de captura">🔮 <b id="res-orbs">0</b></span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-tutorial" title="Tutorial" aria-label="Tutorial">?</button>
+      <button class="icon-btn" id="btn-settings" title="Configurações" aria-label="Configurações">⚙</button>
+    </div>
+  </header>
+  <div id="xpbar" title="XP do treinador"><div id="xpfill"></div><span id="xptext"></span></div>
+
+  <!-- Palco do mapa -->
+  <main id="stage">
+    <canvas id="game" aria-label="Mapa do mundo de Miranda Idle Legends"></canvas>
+
+    <div id="zone-banner"><b id="zone-name">Cidade Aurora</b><span id="zone-sub">Zona segura</span></div>
+
+    <div id="hud-team" aria-label="Time ativo"></div>
+
+    <div id="battle" class="hidden" role="dialog" aria-label="Batalha">
+      <div id="battle-head">
+        <span id="battle-title">Batalha selvagem</span>
+        <button id="btn-flee" class="mini-btn">Fugir</button>
+      </div>
+      <div id="battle-arena">
+        <div class="fighter" id="fighter-player">
+          <div class="fighter-sprite" id="sprite-player">✦</div>
+          <div class="fighter-info">
+            <b id="name-player">—</b><span id="meta-player"></span>
+            <div class="hpbar"><div id="hp-player"></div></div>
+            <span class="hptext" id="hptext-player"></span>
+          </div>
+        </div>
+        <div id="vs">VS</div>
+        <div class="fighter enemy" id="fighter-enemy">
+          <div class="fighter-sprite" id="sprite-enemy">✦</div>
+          <div class="fighter-info">
+            <b id="name-enemy">—</b><span id="meta-enemy"></span>
+            <div class="hpbar enemy-hp"><div id="hp-enemy"></div></div>
+            <span class="hptext" id="hptext-enemy"></span>
+          </div>
+        </div>
+        <div id="dmg-layer" aria-hidden="true"></div>
+      </div>
+      <div id="battle-log" aria-live="polite"></div>
+      <div id="capture-row" class="hidden">
+        <button id="btn-capture" class="primary-btn">🔮 Capturar</button>
+        <button id="btn-skip-capture" class="ghost-btn">Deixar ir</button>
+      </div>
+      <div id="hotbar" aria-label="Golpes (teclas 1 a 0)"></div>
+      <div id="battle-tools">
+        <button class="mini-btn" id="btn-potion">🧪 Poção</button>
+        <button class="mini-btn" id="btn-switch">🔁 Trocar ativo</button>
+        <button class="mini-btn" id="btn-auto">🤖 Auto: ligado</button>
+        <button class="mini-btn" id="btn-speed">⏩ x1</button>
+      </div>
+    </div>
+
+    <div id="joystick" aria-label="Joystick de movimento"><div id="joy-knob"></div></div>
+    <div id="map-actions">
+      <button class="map-btn" id="btn-explore">🌿 Explorar</button>
+      <button class="map-btn" id="btn-heal">🏥 Curar time</button>
+    </div>
+    <div id="toast" class="hidden" role="status"></div>
+  </main>
+
+  <!-- Navegação inferior -->
+  <nav id="bottomnav" aria-label="Menus do jogo">
+    <button data-panel="team"><span>🐾</span>Time</button>
+    <button data-panel="collection"><span>📖</span>Coleção</button>
+    <button data-panel="bag"><span>🎒</span>Mochila</button>
+    <button data-panel="missions"><span>🎯</span>Missões</button>
+    <button data-panel="challenges"><span>🏆</span>Desafios</button>
+    <button data-panel="life"><span>🎣</span>Vida</button>
+    <button data-panel="social"><span>👥</span>Social</button>
+    <button data-panel="more"><span>☰</span>Mais</button>
+  </nav>
+
+  <!-- Painel deslizante -->
+  <section id="panel" class="hidden" aria-label="Painel">
+    <div id="panel-head">
+      <h2 id="panel-title">Painel</h2>
+      <button id="panel-close" class="icon-btn" aria-label="Fechar painel">✕</button>
+    </div>
+    <div id="panel-body"></div>
+  </section>
+
+  <!-- Modal genérico -->
+  <div id="modal-backdrop" class="hidden">
+    <div id="modal" role="dialog" aria-modal="true">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
