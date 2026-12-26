@@ -2,7 +2,7 @@
 
 ## Limites atuais
 
-`index.html`, `styles.css` e `app.js` continuam sendo o cliente estático existente. A nova base em `src/` não é carregada pelo navegador nem altera o save local. A API é uma função Fetch injetável; ainda não há servidor implantado, adaptador PostgreSQL concreto, autenticação de sessão ou provedor de pagamento configurado.
+`index.html`, `styles.css` e `app.js` continuam sendo o cliente estático existente. A API modular agora possui runtime HTTP, repositórios PostgreSQL e sessão HMAC temporária; o modo servidor é opcional e o cliente local não troca de save ao detectar um endpoint.
 
 ## Módulos
 
@@ -31,7 +31,7 @@
 - `POST /api/v1/market/escrows/:id/purchase`
 
 `createGameApi` recebe `authenticate` e serviços já configurados. A implementação de `authenticate` deve validar uma sessão assinada no servidor; não aceite `playerId` enviado no JSON.
-Os três serviços que os handlers recebem devem ser construídos na composição da aplicação e implementados com repositórios transacionais antes de expor tráfego público; este repositório ainda não inclui servidor HTTP executável ou driver PostgreSQL.
+Os serviços dos handlers são compostos pelo runtime com repositórios transacionais PostgreSQL. O bootstrap ainda é um mecanismo local/controlado; em produção, substitua-o por autenticação real e remova a rota antes de expor tráfego.
 
 ## Verificação local
 
