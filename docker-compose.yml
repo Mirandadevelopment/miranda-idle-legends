@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:17.7
+    environment:
+      POSTGRES_DB: miranda
+      POSTGRES_USER: miranda
+      POSTGRES_PASSWORD: miranda
+    ports:
+      - "5432:5432"
+    volumes:
+      - miranda-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miranda -d miranda"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://miranda:miranda@postgres:5432/miranda
+      SESSION_SECRET: local-development-secret-change-before-deploy
+      BOOTSTRAP_SECRET: local-bootstrap-secret-change-before-deploy
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  miranda-postgres:

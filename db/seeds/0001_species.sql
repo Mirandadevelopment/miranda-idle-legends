@@ -1,13 +1,20 @@
 INSERT INTO species_catalog
-  (id, display_name, element, rarity, base_stats, evolution_species_id, evolution_level)
+  (id, display_name, element, rarity, base_stats)
 VALUES
-  ('verdina', 'Verdina', 'flora', 0, '{"hp":52,"attack":12,"defense":11,"speed":10}', 'florivana', 10),
-  ('florivana', 'Florivana', 'flora', 1, '{"hp":78,"attack":19,"defense":17,"speed":14}', 'selvaria', 30),
-  ('selvaria', 'Selvaria', 'flora', 3, '{"hp":118,"attack":30,"defense":27,"speed":19}', NULL, NULL),
-  ('brasiko', 'Brasiko', 'fogo', 0, '{"hp":50,"attack":14,"defense":9,"speed":13}', 'fogarim', 10),
-  ('fogarim', 'Fogarim', 'fogo', 1, '{"hp":74,"attack":22,"defense":14,"speed":18}', 'vulkarion', 30),
-  ('vulkarion', 'Vulkarion', 'fogo', 3, '{"hp":112,"attack":34,"defense":21,"speed":24}', NULL, NULL),
-  ('marelin', 'Marelin', 'agua', 0, '{"hp":56,"attack":12,"defense":12,"speed":9}', 'ondalune', 10),
-  ('ondalune', 'Ondalune', 'agua', 1, '{"hp":82,"attack":19,"defense":18,"speed":15}', 'abissalune', 30),
-  ('abissalune', 'Abissalune', 'agua', 3, '{"hp":124,"attack":29,"defense":28,"speed":20}', NULL, NULL)
+  ('verdina', 'Verdina', 'flora', 0, '{"hp":52,"attack":12,"defense":11,"speed":10}'),
+  ('florivana', 'Florivana', 'flora', 1, '{"hp":78,"attack":19,"defense":17,"speed":14}'),
+  ('selvaria', 'Selvaria', 'flora', 3, '{"hp":118,"attack":30,"defense":27,"speed":19}'),
+  ('brasiko', 'Brasiko', 'fogo', 0, '{"hp":50,"attack":14,"defense":9,"speed":13}'),
+  ('fogarim', 'Fogarim', 'fogo', 1, '{"hp":74,"attack":22,"defense":14,"speed":18}'),
+  ('vulkarion', 'Vulkarion', 'fogo', 3, '{"hp":112,"attack":34,"defense":21,"speed":24}'),
+  ('marelin', 'Marelin', 'agua', 0, '{"hp":56,"attack":12,"defense":12,"speed":9}'),
+  ('ondalune', 'Ondalune', 'agua', 1, '{"hp":82,"attack":19,"defense":18,"speed":15}'),
+  ('abissalune', 'Abissalune', 'agua', 3, '{"hp":124,"attack":29,"defense":28,"speed":20}')
 ON CONFLICT (id) DO NOTHING;
+
+UPDATE species_catalog SET evolution_species_id = 'florivana', evolution_level = 10 WHERE id = 'verdina';
+UPDATE species_catalog SET evolution_species_id = 'selvaria', evolution_level = 30 WHERE id = 'florivana';
+UPDATE species_catalog SET evolution_species_id = 'fogarim', evolution_level = 10 WHERE id = 'brasiko';
+UPDATE species_catalog SET evolution_species_id = 'vulkarion', evolution_level = 30 WHERE id = 'fogarim';
+UPDATE species_catalog SET evolution_species_id = 'ondalune', evolution_level = 10 WHERE id = 'marelin';
+UPDATE species_catalog SET evolution_species_id = 'abissalune', evolution_level = 30 WHERE id = 'ondalune';
